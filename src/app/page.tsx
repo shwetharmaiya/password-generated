@@ -1,65 +1,132 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+
+type Strength = "Weak" | "Medium" | "Strong";
 
 export default function Home() {
+  const [length, setLength] = useState(12);
+  const [upper, setUpper] = useState(true);
+  const [lower, setLower] = useState(true);
+  const [numbers, setNumbers] = useState(true);
+  const [symbols, setSymbols] = useState(false);
+
+  const [password, setPassword] = useState("");
+  const [strength, setStrength] = useState<Strength>("Weak");
+
+  const generatePassword = () => {
+    let chars = "";
+    if (upper) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if (lower) chars += "abcdefghijklmnopqrstuvwxyz";
+    if (numbers) chars += "0123456789";
+    if (symbols) chars += "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+    if (!chars) return;
+
+    let result = "";
+    for (let i = 0; i < length; i++) {
+      result += chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    setPassword(result);
+    setStrength(calculateStrength(result));
+  };
+
+  const calculateStrength = (pwd: string): Strength => {
+    let score = 0;
+    if (pwd.length >= 12) score++;
+    if (/[A-Z]/.test(pwd)) score++;
+    if (/[a-z]/.test(pwd)) score++;
+    if (/[0-9]/.test(pwd)) score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+    if (score <= 2) return "Weak";
+    if (score <= 4) return "Medium";
+    return "Strong";
+  };
+
+  const strengthColor = {
+    Weak: "bg-red-600",
+    Medium: "bg-yellow-600",
+    Strong: "bg-green-600",
+  }[strength];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen flex flex-col items-center justify-center gap-6 px-4">
+      
+      {/* TITLE */}
+      <h1 className="text-3xl font-bold text-center">
+        Password Generator
+      </h1>
+
+      {/* GENERATOR BOX */}
+      <div className="w-full max-w-md bg-slate-800 rounded-xl p-6 space-y-4 shadow-lg">
+        
+        {/* Length */}
+        <div>
+          <label className="block mb-1">Length: {length}</label>
+          <input
+            type="range"
+            min={6}
+            max={32}
+            value={length}
+            onChange={(e) => setLength(Number(e.target.value))}
+            className="w-full"
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Options */}
+        <div className="space-y-2">
+          <Checkbox label="Include Uppercase" checked={upper} onChange={setUpper} />
+          <Checkbox label="Include Lowercase" checked={lower} onChange={setLower} />
+          <Checkbox label="Include Numbers" checked={numbers} onChange={setNumbers} />
+          <Checkbox label="Include Symbols" checked={symbols} onChange={setSymbols} />
         </div>
-      </main>
-    </div>
+
+        {/* Button */}
+        <button
+          onClick={generatePassword}
+          className="w-full bg-blue-600 hover:bg-blue-700 py-2 rounded-lg font-semibold"
+        >
+          Generate Password
+        </button>
+
+        {/* Output */}
+        {password && (
+          <>
+            <div className="bg-slate-900 p-3 rounded break-all text-center">
+              {password}
+            </div>
+
+            <div className={`text-center py-1 rounded ${strengthColor}`}>
+              Strength: {strength}
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+/* Reusable checkbox component */
+function Checkbox({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={() => onChange(!checked)}
+        className="accent-blue-600"
+      />
+      {label}
+    </label>
   );
 }
